@@ -154,6 +154,40 @@ lab net dhcp
 lab info
 ```
 
+### DHCP-Schalter und Lampen auf dem Board
+
+Statt `lab net dhcp` geht es auch am Board selbst: *Menü → Network → Network
+Info*. Dort steht unter den Adressen der **DHCP-Schalter** mit zwei Lampen
+daneben. Dieselben zwei Zustände zeigen die blauen LEDs **D8** und **D9**
+unten auf dem ITS-Board, auch wenn gerade ein anderes Menü offen ist.
+
+| Anzeige | Schalter `OFF` (S1) | Schalter `ON`, noch keine Adresse | Schalter `ON`, Adresse erhalten (S2) |
+|---|---|---|---|
+| Schalter | grau `OFF` | grün `ON` | grün `ON` |
+| Lampe „DHCP on“ / LED **D8** | aus | **an** | **an** |
+| Lampe „address“ / LED **D9** | aus | aus | **an** |
+| `IP address` | `192.168.33.99` | `-` | z. B. `192.168.137.205` |
+| `Lease` | `static` | `none` | `DHCP` |
+| `Gateway` | `192.168.33.1` | `-` | Adresse eures Rechners (Tabelle unten) |
+| `DNS server` | `-` | `-` | Adresse eures Rechners (Tabelle unten) |
+| `Config` | `Static 192.168.33.99` | `DHCP` | `DHCP` |
+| `lab info`: `dhcp:` | `aus (statisch)` | `an (wartet auf Lease)` | `an (gebunden)` |
+
+- **Einschalten:** *OK* drücken oder den Schalter antippen. Das ist dasselbe
+  wie `lab net dhcp`; D8 geht sofort an.
+- **D9 geht erst an, wenn die Freigabe eurem Board wirklich eine Adresse
+  gegeben hat** (DHCP-ACK). Bleibt D9 dunkel, beantwortet euer Rechner die
+  Anfrage nicht: Freigabe prüfen (Warnkästen unten), `lab 05 log` zeigt dann
+  nur DISCOVER.
+- **Ausschalten:** noch einmal *OK* bzw. antippen, oder `lab net static`.
+  Das Board nimmt wieder `192.168.33.99`, D8 und D9 gehen aus, und der
+  DNS-Server aus der Freigabe wird gelöscht. Für S1 schaltet ihr danach auch
+  auf dem Rechner die Freigabe aus (siehe unten).
+- Die Anzeige folgt jeder Änderung von selbst, egal ob sie über den
+  Schalter, die serielle Konsole oder Telnet kam.
+- Im Menü *GPIO* gehören OUT0..OUT15 euch: Solange es offen ist, zeigen D8
+  und D9 die Ausgänge, die ihr dort schaltet, nicht den DHCP-Zustand.
+
 !!! warning "Vorher S1 zurücknehmen"
     Die Internetfreigabe konfiguriert die Board-Schnittstelle selbst. Eine
     noch gesetzte statische S1-Adresse stört dabei. Unter macOS und Linux
