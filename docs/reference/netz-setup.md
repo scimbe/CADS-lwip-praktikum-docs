@@ -81,6 +81,11 @@ das Betriebssystem mit der Adresse automatisch an.
 
 === "Windows"
 
+    Ist die Internetfreigabe (S2) noch eingeschaltet, schaltet sie **zuerst
+    aus** (Häkchen unter *WLAN → Eigenschaften → Freigabe* entfernen). Sonst
+    bleibt sie im Hintergrund aktiv, und beim nächsten Wechsel zu S2 bekommt
+    das Board keine Adresse (siehe S2).
+
     In einer **Eingabeaufforderung als Administrator**:
 
     ```powershell
@@ -151,10 +156,12 @@ lab info
 
 !!! warning "Vorher S1 zurücknehmen"
     Die Internetfreigabe konfiguriert die Board-Schnittstelle selbst. Eine
-    noch gesetzte statische S1-Adresse stört dabei. Stellt die Schnittstelle
-    vorher auf DHCP zurück bzw. entfernt die zusätzliche Adresse (siehe S1).
-    Zurück zu S1 geht es umgekehrt: Freigabe aus, S1 einrichten, auf dem Board
-    `lab net static`.
+    noch gesetzte statische S1-Adresse stört dabei. Unter macOS und Linux
+    stellt ihr die Schnittstelle deshalb vorher auf DHCP zurück bzw. entfernt
+    die zusätzliche Adresse (siehe S1). **Unter Windows** genügt es, die
+    Freigabe neu einzuschalten: Windows überschreibt die S1-Adresse selbst
+    (siehe Reiter Windows unten). Zurück zu S1 geht es umgekehrt: Freigabe aus,
+    S1 einrichten, auf dem Board `lab net static`.
 
 | Betriebssystem | Adresse des Rechners | Netz des Boards |
 |---|---|---|
@@ -189,6 +196,58 @@ lab info
     ```powershell
     netsh interface ipv4 show addresses "Ethernet 2"
     ```
+
+    Dort muss `IP-Adresse: 192.168.137.1` stehen. Nur dann beantwortet Windows
+    DHCP-Anfragen des Boards.
+
+    !!! warning "Häkchen gesetzt, aber das Board bekommt keine Adresse"
+        Das Häkchen bei *Freigabe* allein sagt nicht, dass die Freigabe
+        arbeitet. Zeigt `show addresses` statt `192.168.137.1` eine Adresse
+        `169.254.x.x`, `192.168.33.10` oder „DHCP aktiviert: Ja“, hat etwas
+        anderes den Adapter umgestellt, während die Freigabe eingeschaltet
+        war, zum Beispiel:
+
+        - `netsh … set address … dhcp` oder `… static` (Wechsel zwischen S1
+          und S2, ohne die Freigabe vorher auszuschalten),
+        - eine Störung des Freigabedienstes, etwa beim Neustart des Rechners.
+
+        Das Board schickt dann nur DISCOVER und bekommt nie ein OFFER.
+        **Abhilfe:** Häkchen entfernen, *OK*, Häkchen wieder setzen und den
+        Board-Adapter wählen, *OK*. Danach erneut prüfen und auf dem Board
+        `lab net dhcp`. **Nicht** `netsh … dhcp` auf dem Board-Adapter
+        ausführen, solange die Freigabe eingeschaltet ist.
+
+    ??? question "Adresse stimmt, aber trotzdem kein OFFER"
+        Zeigt der Board-Adapter `192.168.137.1` und seht ihr in Wireshark auf
+        dem Board-Adapter das `DHCP Discover`, aber kein `Offer`, dann ist das
+        Board in Ordnung: Wireshark sieht die Pakete, bevor Windows-Firewall
+        und Freigabedienst sie verarbeiten. Weitere Ursachen auf Windows-Seite:
+
+        1. **Freigabe in der falschen Richtung.** Das Häkchen gehört an den
+           **Internet-Adapter** (WLAN), nicht an den Board-Adapter. Als
+           Heimnetzwerkverbindung muss genau der Board-Adapter gewählt sein –
+           bei mehreren Ethernet-, VPN- oder virtuellen Adaptern wird leicht
+           der falsche genommen.
+        2. **Freigabedienst hängt.** Nach Umstecken, Ruhezustand oder
+           Adapterwechsel in einer PowerShell als Administrator neu starten,
+           danach Freigabe aus/ein und `lab net dhcp`:
+
+            ```powershell
+            Restart-Service SharedAccess
+            ```
+
+        3. **Andere Nutzer der Freigabe.** Mobiler Hotspot, Hyper-V bzw. WSL2
+           („Default Switch“) und manche VPN-Clients verwenden denselben
+           Dienst oder das Netz `192.168.137.0/24`. Zum Test Hotspot und VPN
+           aus, WSL mit `wsl --shutdown` stoppen.
+        4. **Fremde Firewall/Virenschutz.** Produkte wie Kaspersky, Norton
+           oder ESET blockieren DHCP (UDP 67) oft auch dann, wenn die
+           Windows-Firewall es erlaubt. Zum Test kurz abschalten.
+
+        **Erfolg sichtbar machen:** Wireshark auf dem Board-Adapter mit dem
+        Filter `udp.port == 67 || udp.port == 68` zeigt auf das `Discover`
+        ein `Offer` und ein `Ack` von `192.168.137.1`; `lab info` auf dem
+        Board meldet eine Adresse `192.168.137.x`.
 
 === "Linux"
 

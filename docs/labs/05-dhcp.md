@@ -73,7 +73,8 @@ Nach dem Versuch könnt ihr …
 
 - Setup **S2** nach [Netz-Setup](../reference/netz-setup.md#s2-internetfreigabe):
   Internetfreigabe auf den Board-Adapter, eine noch gesetzte S1-Adresse vorher
-  entfernen.
+  entfernen (Windows: Freigabe aus- und wieder einschalten, dann muss der
+  Board-Adapter `192.168.137.1` zeigen).
 - **Wireshark** auf der Board-Schnittstelle (macOS: meist `bridge100`), Filter
   `udp.port == 67 || udp.port == 68 || arp`.
 - **[Serielle Konsole](../reference/serielle-konsole.md)** des Boards. Mit DHCP ändert sich die
@@ -264,6 +265,12 @@ den ersten Abstand?
 
 ## Potenzielle Herausforderungen
 
+- **Windows: Board bekommt keine Adresse, obwohl das Häkchen bei der
+  Freigabe gesetzt ist:** Zeigt `netsh interface ipv4 show addresses "Ethernet 2"`
+  nicht `192.168.137.1`, sondern `169.254.x.x` oder die S1-Adresse, arbeitet
+  die Freigabe nicht mehr. Häkchen entfernen, *OK*, wieder setzen, *OK*,
+  dann `lab net dhcp` (siehe
+  [Netz-Setup](../reference/netz-setup.md#s2-internetfreigabe)).
 - **Board bekommt keine Adresse, `lab 05 log` zeigt nur DISCOVER:** Die
   Freigabe ist nicht auf dem Board-Adapter aktiv, oder eine lokale Firewall
   blockiert Port 67 (Linux: firewalld/ufw, siehe
