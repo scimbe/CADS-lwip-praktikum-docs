@@ -98,6 +98,7 @@ nav:
       - "04 · ICMP": labs/04-icmp.md
       - "05 · DHCP": labs/05-dhcp.md
       - "06 · DNS & NAT": labs/06-dns-nat.md
+      - "06b · DNS-Engineering-Experiment": labs/06b-dns-experiment.md
       - "07 · UDP-Transport": labs/07-udp-transport.md
       - "08 · TCP-Flusskontrolle": labs/08-tcp-flusskontrolle.md
       - "09 · Congestion Control": labs/09-congestion-control.md

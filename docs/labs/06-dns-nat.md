@@ -255,6 +255,11 @@ wenn es den **Rechner** fragt?
 
 --8<-- "issue-feedback.md"
 
+!!! tip "Weiter: DNS-Engineering-Experiment"
+    Wie viel ein besserer Cache bringt, messt ihr in
+    [06b · DNS-Engineering-Experiment](06b-dns-experiment.md): gleiches Setup,
+    ein Lastprofil mit fünf Namen, Stellgrößen über `lab 06 exp`.
+
 ## Potenzielle Herausforderungen
 
 - **`kein DNS-Server`:** Das Board ist noch statisch (S1) oder hat ohne

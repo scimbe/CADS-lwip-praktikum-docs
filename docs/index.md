@@ -28,6 +28,7 @@ Erwartung und Messung.
 | T05 | [04](labs/04-icmp.md) | ICMP | 5.16 | S1 | Eigener Echo-Responder, RTT-Statistik |
 | T06 | [05](labs/05-dhcp.md) | DHCP | 5.22 | S2 | DHCP-Zustand, Lease, T1/T2 |
 | T07 | [06](labs/06-dns-nat.md) | DNS & NAT | 5.21, 5.23 | S2 | Namensauflösung, DNS-Antwort-Parser |
+| (T07) | [06b](labs/06b-dns-experiment.md) | DNS-Engineering-Experiment | 5.23 | S2 | Messreihe Cache/TTL/NXDOMAIN, Vertiefung LRU |
 | T08 | [07](labs/07-udp-transport.md) | UDP-Transport | 5.25 | S1 | UDP-Sink mit Verlust-/Reorder-Zählern |
 | T09 | [08](labs/08-tcp-flusskontrolle.md) | TCP-Flusskontrolle | 5.26–5.30 | S1 | TCP-Sink, Empfangsfenster `TCP_WND` |
 | T10 | [09](labs/09-congestion-control.md) | Congestion Control | 5.31 | S1 | cwnd/ssthresh-Trace, gezielte Verluste |
