@@ -187,9 +187,8 @@ auf die Vorlage):
     | `lab 06 exp set server <ip>\|dhcp` | DNS-Server des Experiments (Standard 1.1.1.1; `dhcp` = der Server von vor `on`) |
     | `lab 06 exp reset` | zurück zum Ausgangszustand; der gewählte Server bleibt |
 
-    Die Fortschrittszeile zeigt je Anfrage ein Zeichen: `+` Board-Cache,
-    `o` gemerktes NXDOMAIN, `~` lwIP-Tabelle, `.` Anfrage übers Netz,
-    `n` NXDOMAIN übers Netz, `x` Fehler. Die CSV-Spalten:
+    Die Fortschrittszeile erklärt der Abschnitt
+    [Legende der Fortschrittszeile](#legende-der-fortschrittszeile). Die CSV-Spalten:
 
     | Spalte | Bedeutung |
     |---|---|
@@ -201,6 +200,42 @@ auf die Vorlage):
     | `fehler` | Anfragen ohne Antwort (Zeitüberschreitung, `x`) |
     | `warte_ms` | Summe der Wartezeit der Anwendung auf DNS (ohne `gap`) |
     | `p50_ms`, `p95_ms`, `max_ms` | Median, 95. Perzentil und Maximum der 50 Einzelzeiten |
+
+## Legende der Fortschrittszeile
+
+`lab 06 exp run` schreibt je Lauf eine Zeile aus **50 Zeichen**, eines je
+Anfrage. Sie beginnt etwa so (die ersten 10 Zeichen, Beispiel unten):
+
+```text
+Lauf 1: ..+...+n+n…
+```
+
+Das Lastprofil ist ein Zyklus aus 10 Anfragen, fünfmal wiederholt. Zeichen
+Nr. *i* (ab 0 gezählt) gehört zum Namen Nr. *i* mod 10 aus
+`lab 06 exp names`.
+
+| Zeichen | Antwort kam aus … | Paket übers Netz? | zählt in Spalte |
+|:---:|---|:---:|---|
+| `+` | Board-Cache (eure Optimierung) | nein | `treffer` |
+| `o` | Board-Cache, gemerktes NXDOMAIN (`neg`) | nein | `treffer` |
+| `~` | lwIP-Tabelle (ein Eintrag: der zuletzt aufgelöste Name) | nein | `lwip` |
+| `.` | Netz: Anfrage an den DNS-Server, Adresse erhalten | ja | `pakete` |
+| `n` | Netz: der Server antwortet NXDOMAIN (Name existiert nicht) | ja | `nx`, `pakete` |
+| `x` | keine Antwort (Zeitüberschreitung) oder lwIP belegt | ggf. | `fehler` |
+
+Ziel der Optimierung: möglichst viele `+` und `o`, wenige `.` und `n`.
+
+**Beispiel:** erster Zyklus mit `cache 2`, `fifo`, `neg 0` ergibt `..+...+n+n`.
+
+| Position | Name | Zeichen | warum |
+|:---:|---|:---:|---|
+| 0, 1 | `api`, `pool` | `.` `.` | übers Netz, danach ist der Cache voll |
+| 2 | `api` | `+` | aus dem Board-Cache |
+| 3 | `geocoding` | `.` | übers Netz; verdrängt per FIFO den ältesten Eintrag `api` |
+| 4 | `api` | `.` | deshalb wieder übers Netz |
+| 5 | `github` | `.` | übers Netz |
+| 6, 8 | `api` | `+` `+` | aus dem Board-Cache |
+| 7, 9 | `telemetry` | `n` `n` | NXDOMAIN; ohne `neg` jedes Mal neu gefragt |
 
 ## Methode
 
