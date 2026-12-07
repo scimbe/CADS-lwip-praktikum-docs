@@ -6,8 +6,17 @@
     Dieses Experiment setzt [Versuch 06](06-dns-nat.md) fort und läuft im
     Netz-Setup **S2 – Internetfreigabe**
     (siehe [Netz-Setup](../reference/netz-setup.md#s2-internetfreigabe)).
-    Euer Parser aus Versuch 06 liefert hier die TTL. Ohne ihn läuft das
-    Experiment auch, nimmt aber für jede Antwort 60 s an und sagt das am Ende.
+    Für 06b schreibt ihr **keinen eigenen Code**: Ihr messt das
+    ausgelieferte System und verbessert es nur über Parameter. Die TTL der
+    Antworten liest die Referenz-Auswertung der Vorlage, unabhängig davon,
+    ob euer Parser aus Versuch 06 fertig ist.
+
+!!! warning "Spoiler-Warnung"
+    Die Vorlage enthält ab jetzt die Referenz-Implementierung des Parsers aus Versuch 06
+    (`rnlab_l06b_ref_parse()` in `l06b_dns_experiment_logic.c`). Wer
+    Versuch 06 noch selbst lösen will, schaut dort nicht hinein. Für 06b
+    braucht ihr keinen eigenen Code. Die Referenz der optionalen
+    LRU-Vertiefung ist **nicht** enthalten.
 
 --8<-- "konventionen.md"
 
@@ -33,8 +42,8 @@ Nach dem Experiment könnt ihr …
   quantifizieren und den Knick bei der Größe der **Arbeitsmenge** erklären,
 - negatives Caching (RFC 2308) und eine TTL-Untergrenze einsetzen und ihre
   Nebenwirkungen benennen (Platzbedarf, veraltete Antworten),
-- FIFO und LRU als Verdrängungsstrategien vergleichen und LRU selbst
-  implementieren (Vertiefung),
+- FIFO und LRU als Verdrängungsstrategien vergleichen (Vertiefung, optional:
+  LRU selbst implementieren),
 - Nutzen gegen Kosten abwägen: Millisekunden und Pakete gegen Bytes RAM.
 
 ## Theorie-Bezug (Skript 5.23)
@@ -91,32 +100,51 @@ auf die Vorlage):
 
 - [`apps/rnlab/src/l06b_dns_experiment_logic.c`](https://github.com/scimbe/cads-zero-firmware/blob/praktikum/start/apps/rnlab/src/l06b_dns_experiment_logic.c)
   mit [`.h`](https://github.com/scimbe/cads-zero-firmware/blob/praktikum/start/apps/rnlab/src/l06b_dns_experiment_logic.h):
-  Board-Cache, Lastprofil, Perzentile. Fertig bis auf die Vertiefung
+  Board-Cache, Lastprofil, Perzentile und die Referenz-Auswertung der
+  Antworten. Fertig bis auf die optionale Vertiefung
   `rnlab_l06b_victim_lru()` (`TODO(L06b)`).
 - [`apps/rnlab/src/l06b_dns_experiment.c`](https://github.com/scimbe/cads-zero-firmware/blob/praktikum/start/apps/rnlab/src/l06b_dns_experiment.c):
   die Befehle `lab 06 exp …`, Messung und Lampe, fertig.
 - [`tests/unit/test_rnlab_l06b.c`](https://github.com/scimbe/cads-zero-firmware/blob/praktikum/start/tests/unit/test_rnlab_l06b.c):
   Host-Tests des Caches.
 
-!!! info "Experiment im Workspace und auf dem Board"
-    **Im Workspace:** Normalerweise mischt der Start der Sitzung den Stand
-    der Vorlage automatisch in euren Branch. Fehlt die Datei
-    `apps/rnlab/src/l06b_dns_experiment.c` trotzdem (etwa weil beim Start
-    offene Änderungen oder ein Konflikt im Weg waren), holt die Vorlage wie unter
+!!! info "So kommt ihr auf die voll funktionsfähige Fassung"
+    Normalerweise mischt der Start der Sitzung den Stand der Vorlage
+    automatisch in euren Branch. **Prüft es:**
+
+    ```bash
+    grep -n rnlab_l06b_ref_parse apps/rnlab/src/l06b_dns_experiment_logic.c
+    ```
+
+    Die Funktion muss gefunden werden, und in `apps/rnlab/src/l06_dns_nat.c`
+    muss der Empfangs-Haken so lauten: `rnlab_l06b_note_rx(now, msg, n);`
+
+    **Fehlt das?** Dann holt die Vorlage von Hand, wie unter
     [Korrekturen der Vorlage holen](../reference/firmware-lab-image.md#korrekturen-der-vorlage-holen)
-    beschrieben, kurz:
+    beschrieben:
 
     ```bash
     git fetch vorlage
     git merge --no-edit vorlage/praktikum/start
     ```
 
-    Danach **CaDS: Build + Flash**. Eure Lösung aus Lab 06 in
-    `l06_dns_nat_logic.c` fasst der Merge nicht an. Meldet Git einen
-    Konflikt in `l06_dns_nat.c`, habt ihr diese Datei selbst geändert: Übernehmt
-    dort die Zeilen der Vorlage (`l06b_dns_experiment.h`, `rnlab_l06b_note_tx`,
-    `rnlab_l06b_note_rx`, `exp`) zu euren dazu, dann `git add` und
-    `git commit`.
+    Danach **CaDS: Build + Flash**.
+
+    **Konflikt in `l06_dns_nat.c`?** Das passiert nur, wenn ihr die Datei
+    selbst geändert habt. Behaltet eure eigenen Zeilen, übernehmt aber die
+    Zeile der Vorlage `rnlab_l06b_note_rx(now, msg, n);` (sie ersetzt die
+    alte Zeile `rnlab_l06b_note_rx(now, l06_rx.status, &l06_last);`). Dann:
+
+    ```bash
+    git add apps/rnlab/src/l06_dns_nat.c && git commit --no-edit
+    ```
+
+    und wieder **CaDS: Build + Flash**. Eure eigene Lösung aus Lab 06 in
+    `l06_dns_nat_logic.c` fasst der Merge nicht an.
+
+    **Erfolgskontrolle am Board:** Nach `lab 06 exp run` darf die
+    Zusammenfassung **nicht** den Hinweis „TTL nicht gelesen (Parser L06
+    offen?), 60 s angenommen“ enthalten.
 
     **Auf dem Board:** Das Experiment ist in der Firmware enthalten, aber
     ausgeschaltet. Über die [serielle Konsole](../reference/serielle-konsole.md)
@@ -142,7 +170,7 @@ auf die Vorlage):
     | `lab 06 exp` | aktuelle Einstellungen und DNS-Server |
     | `lab 06 exp run [n]` | Lastprofil n-mal (1–10, Standard 3), jeder Lauf mit leerem Board-Cache; je Lauf eine CSV-Zeile, am Ende die Mediane |
     | `lab 06 exp set cache <n>` | Plätze im Board-Cache, 0–8 (0 = nur lwIP) |
-    | `lab 06 exp set policy fifo\|lru` | Verdrängungsstrategie (LRU: Vertiefung) |
+    | `lab 06 exp set policy fifo\|lru` | Verdrängungsstrategie (LRU nur mit der optionalen Vertiefung, sonst FIFO) |
     | `lab 06 exp set minttl <s>` | TTL-Untergrenze, 0 = TTL wie geliefert |
     | `lab 06 exp set neg <s>` | NXDOMAIN so lange merken, 0 = aus |
     | `lab 06 exp set gap <ms>` | Pause zwischen zwei Anfragen, 0–400 (Standard 200) |
@@ -227,8 +255,8 @@ lab 06 exp set server <adresse>
 lab 06 resolve api.open-meteo.com
 ```
 
-`resolve` muss eine Adresse und `Parser: ok, TTL …` mit einer TTL größer
-als 0 zeigen. Notiert den Server im Protokoll: Er ist eine Kontrollvariable.
+`resolve` muss eine Adresse zeigen. (Die Zeile `Parser: …` gehört zu eurem
+Parser aus Versuch 06; für 06b ist sie nicht nötig.) Notiert den Server im Protokoll: Er ist eine Kontrollvariable.
 Euer Ergebnis ist nur mit Messungen vergleichbar, die denselben Server
 benutzt haben.
 
@@ -241,31 +269,26 @@ Protokolliert jede Konfiguration in einer Tabelle:
 
 ## Experiment (Firmware-Aufgabe)
 
-Der Pflichtteil braucht keine Programmierung: Ihr verändert das System über
-die Stellgrößen von `lab 06 exp` und messt. Programmiert wird in der
-Vertiefung (Teil E) und, aus Lab 06, im DNS-Parser.
+Die Aufgabe besteht aus Messen, Auswerten und Optimieren: Ihr verändert das
+System **nur** über die Stellgrößen von `lab 06 exp` und belegt jede Änderung
+mit einer Messung. Programmiert wird nicht; die einzige Programmierstelle ist
+die optionale Vertiefung LRU (Teil E).
 
-!!! info "Welcher eigene Code wird wann gebraucht?"
-    Die Teile A–C und F laufen mit der unveränderten Vorlage: holen, bauen,
-    flashen, `lab 06 exp on`. Den Cache, das Lastprofil und die Messung
-    bringt die Vorlage mit; NXDOMAIN erkennt das Board ohne euren Parser.
+!!! info "Was ist Pflicht, was optional?"
+    | Teil | Was ihr tut |
+    |---|---|
+    | A Ausgangszustand | messen, kein Code |
+    | B Größe des Caches, `neg` | messen, kein Code |
+    | C Erklären | auswerten, kein Code |
+    | D TTL-Untergrenze | messen mit `minttl`, kein Code. Die TTL liest die Referenz-Auswertung der Vorlage (`rnlab_l06b_ref_parse()`), unabhängig von eurem Parser aus Versuch 06. |
+    | E Vertiefung LRU (**optional**) | `rnlab_l06b_victim_lru()` selbst schreiben. Nicht nötig für die volle Punktzahl der Hauptaufgabe. Ohne sie läuft `policy lru` als FIFO, und `run` endet mit „rnlab_l06b_victim_lru() fehlt noch - es lief FIFO“. |
+    | F Ergebnis | Konfiguration wählen und messen, kein Code (mit LRU, falls E gelöst) |
 
-    | Teil | Eigener Code | Ohne ihn |
-    |---|---|---|
-    | A Ausgangszustand | keiner | – |
-    | B Größe des Caches, `neg` | keiner | – |
-    | C Erklären | keiner | – |
-    | D TTL-Untergrenze | DNS-Parser aus [Lab 06](06-dns-nat.md) (`rnlab_l06_parse()` in `l06_dns_nat_logic.c`) | Das Board kennt die echte TTL nicht und nimmt 60 s an; `run` endet mit „TTL nicht gelesen … 60 s angenommen“. `minttl` unter 60 zeigt dann keinen Unterschied. |
-    | E Vertiefung LRU | `rnlab_l06b_victim_lru()` in `l06b_dns_experiment_logic.c` | Es läuft FIFO; `run` endet mit „rnlab_l06b_victim_lru() fehlt noch - es lief FIFO“. |
-    | F Ergebnis | keiner (mit LRU, falls E gelöst) | – |
-
-    Ob euer Parser arbeitet, zeigt `lab 06 resolve api.open-meteo.com`:
-    Steht dort eine TTL und kein „TODO(L06) offen“, ist Teil D voll nutzbar.
-
-**Vertiefung LRU.** In `apps/rnlab/src/l06b_dns_experiment_logic.c` steht
-`rnlab_l06b_victim_lru()` als `TODO(L06b, Vertiefung)`: Liefert den Index des
-Eintrags, dessen letzte Nutzung (`t_used_ms`) am längsten zurückliegt.
-Vorbild ist `rnlab_l06b_victim_fifo()` direkt darüber. Host-Tests:
+**Vertiefung LRU (optional).** In
+`apps/rnlab/src/l06b_dns_experiment_logic.c` steht `rnlab_l06b_victim_lru()`
+als `TODO(L06b, Vertiefung)`: Liefert den Index des Eintrags, dessen letzte
+Nutzung (`t_used_ms`) am längsten zurückliegt, wenige Zeilen nach dem Vorbild
+von `rnlab_l06b_victim_fifo()` direkt darüber. Host-Tests:
 
 ```bash
 cmake --preset host && cmake --build build/host && ctest --test-dir build/host -L '^rnlab-L06-vertiefung$' --output-on-failure
@@ -289,10 +312,12 @@ cmake --preset host && cmake --build build/host && ctest --test-dir build/host -
    `lab 06 exp cache` nach einem Lauf zeigt die Restzeiten. Stellt
    `gap 400` ein und vergleicht `minttl 0` mit `minttl 60`. Welcher Name
    profitiert, und was riskiert ihr damit?
-6. **E – Vertiefung LRU.** `rnlab_l06b_victim_lru()` umsetzen (Abschnitt
-   [Experiment](#experiment-firmware-aufgabe)), flashen, dann für `cache` = 2, 3, 4 mit `neg 60` jeweils `policy fifo`
-    gegen `policy lru` messen. Solange die Funktion fehlt, läuft FIFO, und
-    der Lauf endet mit einem Hinweis.
+6. **E – Vertiefung LRU (optional).** Nur wenn ihr Lust habt:
+   `rnlab_l06b_victim_lru()` umsetzen (Abschnitt
+   [Experiment](#experiment-firmware-aufgabe)), flashen, dann für `cache` = 2,
+   3, 4 mit `neg 60` jeweils `policy fifo` gegen `policy lru` messen. Ohne die
+   Funktion läuft `policy lru` als FIFO, und der Lauf endet mit einem Hinweis.
+   Für die volle Punktzahl der Hauptaufgabe ist E nicht nötig.
 
 7. **F – Ergebnis.** Wählt die Konfiguration, die ihr ausliefern würdet,
    und messt sie gegen den Ausgangszustand mit `run 10`.
@@ -335,7 +360,7 @@ ein negativer Eintrag belegt.
 6. `minttl`: Ein Server zieht für einen Namen auf eine neue Adresse um und
    setzt dafür vorher die TTL auf 30 s. Was passiert mit eurem Board bei
    `minttl 3600`? Wo liegt eine vertretbare Grenze?
-7. LRU gegen FIFO (Vertiefung): Bei welcher Cache-Größe ist der Unterschied
+7. (Optional) LRU gegen FIFO (Vertiefung): Bei welcher Cache-Größe ist der Unterschied
    am größten, und warum verschwindet er ab der Größe der Arbeitsmenge?
 
 ??? example "Vertiefung (optional): Prefetch und Serve-Stale"
@@ -365,8 +390,12 @@ ein negativer Eintrag belegt.
 - **`pakete` größer als die Zahl der `.` und `n`:** lwIP hat Anfragen
   wiederholt, weil Antworten ausblieben. Die Messreihe ist dann gestört,
   wiederholt sie.
-- **`Hinweis: TTL nicht gelesen`:** Euer Parser aus Versuch 06 liefert
-  keine TTL. Das Experiment nimmt 60 s an; Teil D ist dann ohne Aussage.
+- **`Hinweis: TTL nicht gelesen (Parser L06 offen?), 60 s angenommen`:** Bei
+  einer Antwort ohne A-Eintrag nimmt das Experiment 60 s an. Erscheint der
+  Hinweis bei jedem Lauf, hat euer Stand die Vorlage nicht: Prüft mit dem
+  `grep` aus dem Kasten „So kommt ihr auf die voll funktionsfähige
+  Fassung“ (oben), holt sie
+  gegebenenfalls und flasht neu.
 - **Werte springen zwischen den Läufen stark:** Das WLAN schwankt, oder der
   Resolver hat manche Namen im eigenen Cache und andere nicht. Deshalb fünf
   Läufe und der Median, nicht der Mittelwert.
