@@ -144,7 +144,15 @@ auf die Vorlage):
 
     **Erfolgskontrolle am Board:** Nach `lab 06 exp run` darf die
     Zusammenfassung **nicht** den Hinweis „TTL nicht gelesen (Parser L06
-    offen?), 60 s angenommen“ enthalten.
+    offen?), 60 s angenommen“ enthalten. Lasst euch vom Wortlaut nicht
+    irritieren: Die Meldung fragt noch nach dem Parser aus Versuch 06, hat
+    mit eurem eigenen Parser aber nichts mehr zu tun, denn das Experiment
+    benutzt ihn nicht. Sie bedeutet nur, dass für eine Antwort keine TTL
+    gelesen wurde und das Experiment deshalb 60 s angenommen hat. Mit der
+    aktuellen Vorlage kommt das praktisch nicht vor. Seht ihr die Meldung,
+    fehlt in eurem Stand fast immer die Vorlage: holt sie wie oben und
+    flasht neu. Euren Parser aus Versuch 06 müsst ihr dafür **nicht**
+    fertigstellen.
 
     **Auf dem Board:** Das Experiment ist in der Firmware enthalten, aber
     ausgeschaltet. Über die [serielle Konsole](../reference/serielle-konsole.md)
@@ -390,12 +398,17 @@ ein negativer Eintrag belegt.
 - **`pakete` größer als die Zahl der `.` und `n`:** lwIP hat Anfragen
   wiederholt, weil Antworten ausblieben. Die Messreihe ist dann gestört,
   wiederholt sie.
-- **`Hinweis: TTL nicht gelesen (Parser L06 offen?), 60 s angenommen`:** Bei
-  einer Antwort ohne A-Eintrag nimmt das Experiment 60 s an. Erscheint der
-  Hinweis bei jedem Lauf, hat euer Stand die Vorlage nicht: Prüft mit dem
-  `grep` aus dem Kasten „So kommt ihr auf die voll funktionsfähige
-  Fassung“ (oben), holt sie
-  gegebenenfalls und flasht neu.
+- **`Hinweis: TTL nicht gelesen (Parser L06 offen?), 60 s angenommen`:**
+  Der Wortlaut stammt aus der Fassung, in der euer Parser aus
+  Versuch 06 die TTL lieferte. Heute liest das Experiment die TTL selbst; die
+  Meldung heißt nur: Für mindestens eine Antwort lag keine TTL vor, es wurden
+  60 s angenommen, und die Messwerte für `minttl` und die Trefferquote sind
+  dann nicht belastbar. Ursache ist fast immer, dass euer Stand die Vorlage
+  nicht enthält: Prüft mit dem `grep` aus dem Kasten „So kommt ihr auf
+  die voll funktionsfähige Fassung“ (oben), holt die Vorlage und flasht neu.
+  Euren eigenen Parser müsst ihr dafür nicht anfassen. Erscheint die Meldung
+  trotz aktueller Vorlage nur in einzelnen Läufen, wiederholt diese Läufe und
+  vermerkt es im Protokoll.
 - **Werte springen zwischen den Läufen stark:** Das WLAN schwankt, oder der
   Resolver hat manche Namen im eigenen Cache und andere nicht. Deshalb fünf
   Läufe und der Median, nicht der Mittelwert.
