@@ -71,10 +71,14 @@ lesen; die Links in den Versuchsbeschreibungen zeigen dorthin.
 
 ## Korrekturen der Vorlage holen
 
-Der Start der Umgebung gleicht den Arbeitsbereich nur mit eurem eigenen
-Repository ab. Korrekturen an der Vorlage
+Der Start der Umgebung mischt den Stand der Vorlage
 ([scimbe/cads-zero-firmware](https://github.com/scimbe/cads-zero-firmware/tree/praktikum/start),
-Branch `praktikum/start`) holt ihr selbst in euren Branch:
+Branch `praktikum/start`) automatisch in euren Branch, sofern das gefahrlos
+geht. Er lässt es aus und zeigt einen Hinweis, wenn ihr nicht eingecheckte
+Änderungen habt, ein Merge oder Rebase gerade läuft oder ein Konflikt
+entstünde; euer Arbeitsbereich bleibt dann unverändert. In diesen Fällen, in
+einer Umgebung, die schon vor der Korrektur lief, oder auf dem eigenen
+Rechner holt ihr die Vorlage selbst in euren Branch:
 
 1. Prüfen, dass `git config user.name` und `git config user.email` im
    Ordner `cads-zero` Name und Adresse zeigen. Bleibt eine Ausgabe leer,
